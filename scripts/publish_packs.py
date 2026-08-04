@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""Validate and publish SPL sticker/custom-emoji packs through Telegram Bot API."""
+"""Validate and publish Telegram sticker/custom-emoji packs through Bot API.
+
+Works with any set of images: point --stickers-dir / --emoji-dir at your
+folders and provide a manifest mapping each file stem to emoji and keywords.
+The repository ships an SPL-branded example under assets/.
+"""
 
 from __future__ import annotations
 
@@ -144,12 +149,17 @@ def load_manifest(path: Path) -> dict[str, Any]:
     return data
 
 
-def build_assets(root: Path, manifest: dict[str, Any], kind: str) -> list[Asset]:
-    directory = root / ("stickers_512" if kind == "regular" else "emoji_100")
+def build_assets(directory: Path, manifest: dict[str, Any], kind: str) -> list[Asset]:
     assets: list[Asset] = []
     errors: list[str] = []
 
     for item in manifest["items"]:
+        item_kind = str(item.get("kind", "both")).strip()
+        if item_kind not in ("both", "regular", "custom_emoji"):
+            errors.append(f"{item.get('stem', '?')}: kind must be both/regular/custom_emoji")
+            continue
+        if item_kind != "both" and item_kind != kind:
+            continue
         stem = str(item.get("stem", "")).strip()
         candidates = [directory / f"{stem}.png", directory / f"{stem}.webp"]
         path = next((candidate for candidate in candidates if candidate.exists()), None)
@@ -224,7 +234,7 @@ def pack_name(base: str, kind: str, bot_username: str) -> str:
     username = sanitize_component(bot_username.lstrip("@"), "telegram_bot")
     kind_part = "stickers" if kind == "regular" else "emoji"
     suffix = f"_{kind_part}_by_{username}"
-    clean_base = sanitize_component(base, "spl")
+    clean_base = sanitize_component(base, "pack")
     max_base = 64 - len(suffix)
     if max_base < 1:
         raise SystemExit("Bot username is too long to form a valid sticker-set name")
@@ -237,14 +247,14 @@ def pack_name(base: str, kind: str, bot_username: str) -> str:
 
 def title_for(base_title: str, kind: str) -> str:
     suffix = " — стикеры" if kind == "regular" else " — эмодзи"
-    title = (base_title.strip() or "SPL Official") + suffix
+    title = (base_title.strip() or "My Pack") + suffix
     return title[:64].rstrip()
 
 
 def parse_args() -> argparse.Namespace:
     default_root = Path(__file__).resolve().parents[1] / "assets"
     parser = argparse.ArgumentParser(
-        description="Validate and publish SPL Telegram sticker and custom emoji packs."
+        description="Validate and publish Telegram sticker and custom emoji packs."
     )
     parser.add_argument(
         "--action",
@@ -258,7 +268,24 @@ def parse_args() -> argparse.Namespace:
         default="both",
     )
     parser.add_argument("--assets-root", type=Path, default=default_root)
-    parser.add_argument("--manifest", type=Path)
+    parser.add_argument(
+        "--stickers-dir",
+        type=Path,
+        default=None,
+        help="Folder with regular sticker images (default: <assets-root>/stickers_512)",
+    )
+    parser.add_argument(
+        "--emoji-dir",
+        type=Path,
+        default=None,
+        help="Folder with custom emoji images (default: <assets-root>/emoji_100)",
+    )
+    parser.add_argument(
+        "--manifest",
+        type=Path,
+        default=None,
+        help="JSON manifest mapping file stems to emoji/keywords (default: <assets-root>/manifest.json)",
+    )
     parser.add_argument("--owner-user-id", type=int, default=None)
     parser.add_argument("--bot-token", default=None, help=argparse.SUPPRESS)
     parser.add_argument(
@@ -266,8 +293,8 @@ def parse_args() -> argparse.Namespace:
         default=None,
         help="Used for offline preview; publish obtains the username from getMe",
     )
-    parser.add_argument("--short-name-base", default="spl_official")
-    parser.add_argument("--title", default="SPL Official")
+    parser.add_argument("--short-name-base", default="my_pack")
+    parser.add_argument("--title", default="My Pack")
     parser.add_argument(
         "--existing",
         choices=["skip", "fail"],
@@ -282,7 +309,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--report",
         type=Path,
-        default=Path("spl_telegram_publication_report.json"),
+        default=Path("telegram_publication_report.json"),
     )
     return parser.parse_args()
 
@@ -291,12 +318,16 @@ def main() -> int:
     args = parse_args()
     manifest_path = args.manifest or args.assets_root / "manifest.json"
     manifest = load_manifest(manifest_path)
+    dirs = {
+        "regular": args.stickers_dir or args.assets_root / "stickers_512",
+        "custom_emoji": args.emoji_dir or args.assets_root / "emoji_100",
+    }
     kinds = ["regular", "custom_emoji"] if args.type == "both" else [args.type]
 
     assets_by_kind: dict[str, list[Asset]] = {}
     all_errors: list[str] = []
     for kind in kinds:
-        assets = build_assets(args.assets_root, manifest, kind)
+        assets = build_assets(dirs[kind], manifest, kind)
         assets_by_kind[kind] = assets
         all_errors.extend(validate_assets(assets, kind))
 

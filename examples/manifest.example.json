@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "items": [
+    {"stem": "sticker_01", "emoji": ["👍"], "keywords": ["like", "ok"], "kind": "regular"},
+    {"stem": "sticker_02", "emoji": ["🔥"], "keywords": ["fire", "hot"], "kind": "regular"},
+    {"stem": "emoji_01", "emoji": ["⭐"], "keywords": ["star"], "kind": "custom_emoji"},
+    {"stem": "emoji_02", "emoji": ["🎉"], "keywords": ["party", "celebrate"], "kind": "custom_emoji"},
+    {"stem": "shared_01", "emoji": ["✅"], "keywords": ["done", "ok"], "kind": "both"}
+  ]
+}

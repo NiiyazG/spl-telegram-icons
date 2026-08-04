@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "brand": "SPL",
+  "items": [
+    {"stem":"01_logo","emoji":["◼️"],"keywords":["spl","logo","brand"]},
+    {"stem":"02_like","emoji":["👍"],"keywords":["like","ok","good"]},
+    {"stem":"03_heart","emoji":["❤️"],"keywords":["love","heart","thanks"]},
+    {"stem":"04_fire","emoji":["🔥"],"keywords":["fire","hot","top"]},
+    {"stem":"05_rocket","emoji":["🚀"],"keywords":["rocket","launch","fast"]},
+    {"stem":"06_smile","emoji":["😀"],"keywords":["smile","happy","hello"]},
+    {"stem":"07_laugh","emoji":["😂"],"keywords":["laugh","fun","music"]},
+    {"stem":"08_quality_100","emoji":["💯"],"keywords":["quality","100","perfect"]},
+    {"stem":"09_trophy","emoji":["🏆"],"keywords":["trophy","winner","success"]},
+    {"stem":"10_diamond","emoji":["💎"],"keywords":["diamond","premium","value"]},
+    {"stem":"11_shield","emoji":["🛡️"],"keywords":["shield","safety","reliable"]},
+    {"stem":"12_lock","emoji":["🔒"],"keywords":["lock","secure","protected"]},
+    {"stem":"13_surprise","emoji":["😵"],"keywords":["surprise","wow","shock"]},
+    {"stem":"14_handshake","emoji":["🤝"],"keywords":["deal","partner","team"]},
+    {"stem":"15_money","emoji":["💰"],"keywords":["money","profit","price"]},
+    {"stem":"16_idea","emoji":["💡"],"keywords":["idea","solution","smart"]},
+    {"stem":"17_target","emoji":["🎯"],"keywords":["target","goal","exact"]},
+    {"stem":"18_megaphone","emoji":["📣"],"keywords":["news","announce","attention"]},
+    {"stem":"19_chat","emoji":["💬"],"keywords":["chat","message","contact"]},
+    {"stem":"20_search","emoji":["🔍"],"keywords":["search","find","inspect"]},
+    {"stem":"21_gear","emoji":["⚙️"],"keywords":["gear","service","engineering"]},
+    {"stem":"22_growth","emoji":["📈"],"keywords":["growth","analytics","result"]},
+    {"stem":"23_party","emoji":["🎉"],"keywords":["party","celebrate","done"]},
+    {"stem":"24_cool_smile","emoji":["😎"],"keywords":["cool","smile","confident"]}
+  ]
+}
